@@ -87,7 +87,18 @@ export async function run(argv: string[]): Promise<void> {
       pendingByFile.delete(absFile);
 
       const st = await statWithRetry(absFile);
-      if (!st || !st.isFile()) return;
+      if (!st) {
+        // File missing: treat as deletion *only if we had already assigned an alias*.
+        const existingAlias = aliases.getAlias(absFile);
+        if (!existingAlias) return;
+        await appendLog(
+          existingAlias,
+          nowIso(),
+          "lines=unknown,reason=deleted"
+        );
+        return;
+      }
+      if (!st.isFile()) return;
 
       const alias = aliases.getOrCreateAlias(absFile);
       const { lineInfoToken, byteStart, byteEnd, bytesWritten } =

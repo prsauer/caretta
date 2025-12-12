@@ -61,6 +61,11 @@ export class Aliases {
     return alias;
   }
 
+  getAlias(absPath: string): string | undefined {
+    const p = normalizeAbs(absPath);
+    return this.db.pathToAlias[p];
+  }
+
   private async bumpNextIdPastExistingLogFiles(): Promise<void> {
     // If aliases are missing/reset, avoid reusing alias numbers that already have log files in cwd.
     // This prevents collisions like writing a new file into an old `caretta_f000595.log`.
